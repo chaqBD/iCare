@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareRota — Care Home Staff Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --navy-mid: #243259;
+    --navy-light: #2e3f6e;
+    --teal: #00a896;
+    --teal-light: #e6f7f5;
+    --teal-mid: #b3e8e3;
+    --amber: #f4a418;
+    --amber-light: #fef6e6;
+    --rose: #e84855;
+    --rose-light: #fdeaea;
+    --sage: #5a8a7a;
+    --sage-light: #edf4f1;
+    --slate: #4a5568;
+    --slate-light: #f7f8fa;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e0;
+    --text: #1a202c;
+    --text-mid: #4a5568;
+    --text-muted: #718096;
+    --white: #ffffff;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --success: #38a169;
+    --success-light: #f0fff4;
+    --warning: #dd6b20;
+    --warning-light: #fffaf0;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 220px;
+    background: var(--navy);
+    display: flex; flex-direction: column;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .logo-mark {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+  }
+  .logo-mark span { color: var(--teal); }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .sidebar-nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+  .nav-section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.3); padding: 0 8px; margin: 16px 0 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px;
+    color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 400;
+    cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-item.active { background: rgba(0,168,150,0.2); color: var(--teal); font-weight: 500; }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .home-badge {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px; background: rgba(255,255,255,0.06); border-radius: 8px;
+  }
+  .home-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--teal); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .home-info { min-width: 0; }
+  .home-name { font-size: 12px; color: #fff; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-role { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+  /* MAIN */
+  .main { margin-left: 220px; min-height: 100vh; }
+
+  /* TOPBAR */
+  .topbar {
+    height: 60px; background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 13px; color: var(--text-muted); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-primary:hover { background: #008f7e; }
+  .btn-ghost { background: transparent; color: var(--slate); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--slate-light); }
+  .btn-danger { background: var(--rose-light); color: var(--rose); border-color: #fca5a5; }
+
+  .page { padding: 28px; display: none; }
+  .page.active { display: block; }
+
+  /* STATS ROW */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 300; color: var(--text); font-family: 'DM Serif Display', serif; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .stat-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 20px; margin-top: 6px; font-weight: 500; }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-amber { background: var(--amber-light); color: var(--warning); }
+  .badge-rose { background: var(--rose-light); color: var(--rose); }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+  .badge-navy { background: #eef0f8; color: var(--navy); }
+
+  /* ROTA GRID */
+  .rota-section { background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 24px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .month-nav { display: flex; align-items: center; gap: 8px; }
+  .month-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--slate); font-size: 14px; transition: all 0.15s; }
+  .month-btn:hover { background: var(--slate-light); }
+  .month-label { font-size: 14px; font-weight: 600; color: var(--text); min-width: 130px; text-align: center; }
+
+  .rota-wrapper { overflow-x: auto; }
+  .rota-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  .rota-table th { padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); background: var(--slate-light); border-bottom: 1px solid var(--border); }
+  .rota-table th.staff-col { text-align: left; padding-left: 20px; min-width: 160px; }
+  .rota-table td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .rota-table td.staff-col { padding-left: 20px; text-align: left; }
+  .rota-table tr:last-child td { border-bottom: none; }
+  .rota-table tr:hover td { background: rgba(0,168,150,0.03); }
+
+  .staff-info { display: flex; align-items: center; gap: 10px; }
+  .staff-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff;
+  }
+  .staff-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .staff-role { font-size: 11px; color: var(--text-muted); }
+
+  .shift-cell {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; min-width: 60px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    padding: 5px 2px; border-radius: 6px; cursor: pointer;
+    transition: all 0.12s;
+  }
+  .shift-cell:hover { opacity: 0.82; transform: scale(1.05); }
+
+  .shift-morning { background: #dbeafe; color: #1e40af; }
+  .shift-night { background: #ede9fe; color: #5b21b6; }
+  .shift-day-off { background: var(--slate-light); color: var(--text-muted); }
+  .shift-annual { background: var(--teal-light); color: var(--teal); }
+  .shift-training { background: var(--amber-light); color: var(--warning); }
+  .shift-sick { background: var(--rose-light); color: var(--rose); }
+  .shift-split { background: #fdf4ff; color: #7e22ce; }
+
+  .day-header-date { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
+  .day-header-day { display: block; font-size: 10px; color: var(--text-muted); }
+  .day-weekend { background: #fafafa !important; }
+
+  /* SHIFT KEY */
+  .shift-key { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }
+  .key-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .key-swatch { width: 24px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+
+  /* TWO-PANEL */
+  .two-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  /* SERVICE USERS */
+  .su-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px 18px; box-shadow: var(--shadow); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .su-card:hover { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-light); }
+  .su-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .su-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .su-room { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .su-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .su-field label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); display: block; margin-bottom: 2px; }
+  .su-field span { font-size: 12px; color: var(--text); font-weight: 500; }
+  .funding-bar { height: 5px; background: var(--border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .funding-fill { height: 100%; border-radius: 3px; background: var(--teal); transition: width 0.3s; }
+
+  /* STAFF PANEL */
+  .staff-list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .staff-list-item:last-child { border-bottom: none; }
+  .staff-left { display: flex; align-items: center; gap: 12px; }
+  .staff-availability { display: flex; gap: 3px; }
+  .avail-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .avail-on { background: var(--success); }
+  .avail-off { background: var(--border); }
+  .avail-partial { background: var(--amber); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--slate-light); padding: 4px; border-radius: 10px; margin-bottom: 20px; }
+  .tab-btn { flex: 1; padding: 8px 12px; border-radius: 7px; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+  .tab-btn.active { background: var(--white); color: var(--text); box-shadow: var(--shadow); }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text-mid); letter-spacing: 0.2px; }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text);
+    background: var(--white); transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-light); }
+  .form-full { grid-column: 1 / -1; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(26,39,68,0.45); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: var(--radius-lg); padding: 28px; width: 560px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-height: 85vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text-muted); }
+  .modal-close:hover { background: var(--rose-light); color: var(--rose); border-color: #fca5a5; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+  /* ALERT */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px; }
+  .alert-warning { background: var(--warning-light); color: var(--warning); border: 1px solid #fbd38d; }
+  .alert-info { background: var(--teal-light); color: var(--teal); border: 1px solid var(--teal-mid); }
+
+  /* STAFFING LEVEL */
+  .level-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .level-row:last-child { border-bottom: none; }
+  .level-label { font-size: 13px; color: var(--text); min-width: 100px; font-weight: 500; }
+  .level-bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .level-bar { height: 100%; border-radius: 4px; }
+  .level-count { font-size: 13px; font-weight: 600; color: var(--text); min-width: 30px; text-align: right; }
+  .level-required { font-size: 11px; color: var(--text-muted); min-width: 50px; text-align: right; }
+
+  /* NOTIFICATION DOT */
+  .notif-dot { width: 7px; height: 7px; background: var(--rose); border-radius: 50%; display: inline-block; margin-left: 4px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 4px; }
+
+  /* ACTIVITIES GRID */
+  .activities-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+  .act-day-col { }
+  .act-day-hdr { text-align: center; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); padding: 4px; margin-bottom: 4px; }
+  .act-item { background: var(--teal-light); border: 1px solid var(--teal-mid); border-radius: 6px; padding: 5px 6px; font-size: 10px; color: #005f54; font-weight: 500; margin-bottom: 4px; cursor: pointer; transition: all 0.12s; }
+  .act-item:hover { background: var(--teal-mid); }
+  .act-item.act-amber { background: var(--amber-light); border-color: #fbd38d; color: #92400e; }
+  .act-item.act-purple { background: #f3f0ff; border-color: #c4b5fd; color: #4c1d95; }
+  .act-item.act-pink { background: #fce7f3; border-color: #fbcfe8; color: #831843; }
+  .act-item.act-blue { background: #dbeafe; border-color: #bfdbfe; color: #1e3a8a; }
+
+  /* HEADER accent line */
+  .page-accent { height: 3px; background: linear-gradient(90deg, var(--teal) 0%, var(--navy) 100%); border-radius: 2px; margin-bottom: 22px; width: 48px; }
+
+  select { font-family: 'DM Sans', sans-serif; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--teal-light); color: var(--teal); border: 1px solid var(--teal-mid); }
+  .chip-remove { cursor: pointer; opacity: 0.6; }
+  .chip-remove:hover { opacity: 1; color: var(--rose); }
+
+  .rota-cell-wrap { position: relative; }
+  .rota-cell-wrap select { font-size: 10px; padding: 4px 2px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; width: 64px; text-align: center; }
+  .rota-cell-wrap select:hover { border-color: var(--teal); background: var(--teal-light); }
+  .rota-cell-wrap select:focus { outline: none; border-color: var(--teal); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">Care<span>Rota</span></div>
+    <div class="logo-sub">Residential Care Management</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" onclick="switchPage('rota', this)">
+      <span class="nav-icon">📅</span> Monthly Rota
+    </button>
+    <button class="nav-item" onclick="switchPage('staffing', this)">
+      <span class="nav-icon">👥</span> Staffing Levels
+    </button>
+
+    <div class="nav-section-label">Management</div>
+    <button class="nav-item" onclick="switchPage('service-users', this)">
+      <span class="nav-icon">🏠</span> Service Users
+    </button>
+    <button class="nav-item" onclick="switchPage('staff', this)">
+      <span class="nav-icon">👤</span> Staff Directory
+    </button>
+    <button class="nav-item" onclick="switchPage('activities', this)">
+      <span class="nav-icon">🎯</span> Activities
+    </button>
+
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" onclick="switchPage('settings', this)">
+      <span class="nav-icon">⚙️</span> Settings
+    </button>
+    <button class="nav-item" onclick="switchPage('reports', this)">
+      <span class="nav-icon">📊</span> Reports
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="home-badge">
+      <div class="home-avatar">SH</div>
+      <div class="home-info">
+        <div class="home-name">Sunrise House</div>
+        <div class="home-role">Care Home Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title" id="page-title">Monthly Rota</div>
+        <div class="topbar-sub" id="page-sub">June 2026 — 10 staff members</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" onclick="openModal('export-modal')">⬇ Export PDF</button>
+      <button class="btn btn-primary" onclick="openModal('add-modal')">＋ Add Entry</button>
+    </div>
+  </div>
+
+  <!-- PAGE: ROTA -->
+  <div class="page active" id="page-rota">
+    <!-- Stats -->
+    <div style="height:28px"></div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Staff</div>
+        <div class="stat-value">10</div>
+        <div class="stat-sub">Active employees</div>
+        <span class="stat-badge badge-green">✓ Fully staffed</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Service Users</div>
+        <div class="stat-value">8</div>
+        <div class="stat-sub">Residents</div>
+        <span class="stat-badge badge-teal">2 x 2-carer plans</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Morning Shifts</div>
+        <div class="stat-value">4</div>
+        <div class="stat-sub">Required per day</div>
+        <span class="stat-badge badge-navy">08:00 – 20:00</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Night Shifts</div>
+        <div class="stat-value">3</div>
+        <div class="stat-sub">Required per night</div>
+        <span class="stat-badge badge-navy">20:00 – 08:00</span>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div class="alert alert-warning">
+      ⚠ <div><strong>Coverage gap detected</strong> — Saturday 13 Jun: Only 2 morning-shift staff available. Minimum required: 4. Consider rearranging or calling in bank staff.</div>
+    </div>
+
+    <!-- Rota Table -->
+    <div class="rota-section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">June 2026 — Full Month Rota</div>
+          <div class="section-sub">Click any cell to change shift assignment</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="month-nav">
+            <button class="month-btn" onclick="changeWeek(-1)">‹</button>
+            <div class="month-label" id="week-range-label">Week 1 — Jun 1–7</div>
+            <button class="month-btn" onclick="changeWeek(1)">›</button>
+          </div>
+          <select class="form-group select" onchange="filterByShift(this.value)" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;">
+            <option value="all">All shifts</option>
+            <option value="M">Morning only</option>
+            <option value="N">Night only</option>
+            <option value="DO">Days off only</option>
+          </select>
+        </div>
+      </div>
+      <div class="rota-wrapper">
+        <table class="rota-table" id="rota-table">
+          <thead id="rota-head"></thead>
+          <tbody id="rota-body"></tbody>
+        </table>
+      </div>
+      <div class="shift-key">
+        <div class="key-item"><span class="key-swatch shift-morning">M</span> Morning (08:00–20:00)</div>
+        <div class="key-item"><span class="key-swatch shift-night">N</span> Night (20:00–08:00)</div>
+        <div class="key-item"><span class="key-swatch shift-day-off">DO</span> Day Off</div>
+        <div class="key-item"><span class="key-swatch shift-annual">AL</span> Annual Leave</div>
+        <div class="key-item"><span class="key-swatch shift-training">TR</span> Training</div>
+        <div class="key-item"><span class="key-swatch shift-sick">SL</span> Sick Leave</div>
+        <div class="key-item"><span class="key-swatch shift-split">SP</span> Split Shift</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: STAFFING LEVELS -->
+  <div class="page" id="page-staffing">
+    <div style="height:28px"></div>
+    <div class="alert alert-info">ℹ Minimum ratios are calculated based on service users' care plans and funding levels. These are reviewed monthly.</div>
+    <div class="two-panel">
+      <div class="rota-section" style="margin:0;">
+        <div class="section-header"><div><div class="section-title">Morning Shift Coverage</div><div class="section-sub">08:00 – 20:00</div></div></div>
+        <div style="padding:16px 22px;">
+          <div class="level-row">
+            <div class="level-label">Monday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:90%;background:var(--teal)"></div></div>
+            <div class="level-count">5</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Tuesday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:90%;background:var(--teal)"></div></div>
+            <div class="level-count">5</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Wednesday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:75%;background:var(--amber)"></div></div>
+            <div class="level-count">4</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Thursday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:90%;background:var(--teal)"></div></div>
+            <div class="level-count">5</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Friday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:90%;background:var(--teal)"></div></div>
+            <div class="level-count">5</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Saturday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:50%;background:var(--rose)"></div></div>
+            <div class="level-count" style="color:var(--rose);">2</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Sunday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:65%;background:var(--amber)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 4</div>
+          </div>
+        </div>
+      </div>
+      <div class="rota-section" style="margin:0;">
+        <div class="section-header"><div><div class="section-title">Night Shift Coverage</div><div class="section-sub">20:00 – 08:00</div></div></div>
+        <div style="padding:16px 22px;">
+          <div class="level-row">
+            <div class="level-label">Monday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:100%;background:var(--teal)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Tuesday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:100%;background:var(--teal)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Wednesday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:100%;background:var(--teal)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Thursday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:66%;background:var(--amber)"></div></div>
+            <div class="level-count">2</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Friday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:66%;background:var(--amber)"></div></div>
+            <div class="level-count">2</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Saturday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:100%;background:var(--teal)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+          <div class="level-row">
+            <div class="level-label">Sunday</div>
+            <div class="level-bar-wrap"><div class="level-bar" style="width:100%;background:var(--teal)"></div></div>
+            <div class="level-count">3</div>
+            <div class="level-required">Min: 3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Funding level summary -->
+    <div class="rota-section">
+      <div class="section-header"><div><div class="section-title">Staffing by Funding Level</div><div class="section-sub">Total carers required per shift based on care plans</div></div></div>
+      <div style="padding:16px 22px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+          <div style="background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:10px;padding:16px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--teal);letter-spacing:0.4px;margin-bottom:6px;">Level 1 — Standard</div>
+            <div style="font-size:26px;font-weight:300;font-family:'DM Serif Display',serif;color:var(--navy);">5 users</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">1 carer per resident</div>
+            <div style="margin-top:10px;font-size:12px;color:var(--text-mid);">Requires <strong>5 carers</strong> simultaneously</div>
+          </div>
+          <div style="background:var(--amber-light);border:1px solid #fbd38d;border-radius:10px;padding:16px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--warning);letter-spacing:0.4px;margin-bottom:6px;">Level 2 — Enhanced</div>
+            <div style="font-size:26px;font-weight:300;font-family:'DM Serif Display',serif;color:var(--navy);">2 users</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">2 carers per resident</div>
+            <div style="margin-top:10px;font-size:12px;color:var(--text-mid);">Requires <strong>4 carers</strong> simultaneously</div>
+          </div>
+          <div style="background:var(--rose-light);border:1px solid #fca5a5;border-radius:10px;padding:16px;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--rose);letter-spacing:0.4px;margin-bottom:6px;">Level 3 — Complex</div>
+            <div style="font-size:26px;font-weight:300;font-family:'DM Serif Display',serif;color:var(--navy);">1 user</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">3+ carers per resident</div>
+            <div style="margin-top:10px;font-size:12px;color:var(--text-mid);">Requires <strong>3 carers</strong> simultaneously</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SERVICE USERS -->
+  <div class="page" id="page-service-users">
+    <div style="height:28px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="font-size:13px;color:var(--text-muted);">8 residents · 3 funding levels</div>
+      <button class="btn btn-primary" onclick="openModal('add-su-modal')">＋ Add Service User</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;" id="su-grid"></div>
+  </div>
+
+  <!-- PAGE: STAFF -->
+  <div class="page" id="page-staff">
+    <div style="height:28px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <input type="text" placeholder="Search staff..." style="padding:9px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:240px;" oninput="searchStaff(this.value)">
+      <button class="btn btn-primary" onclick="openModal('add-staff-modal')">＋ Add Staff Member</button>
+    </div>
+    <div class="rota-section">
+      <div class="section-header"><div class="section-title">Staff Directory</div></div>
+      <div style="padding:0 22px;" id="staff-list-container"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: ACTIVITIES -->
+  <div class="page" id="page-activities">
+    <div style="height:28px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div>
+        <div style="font-size:14px;font-weight:600;">June 2026 — Activity Calendar</div>
+        <div style="font-size:12px;color:var(--text-muted);">Scheduled events and programmes for service users</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-activity-modal')">＋ Add Activity</button>
+    </div>
+    <div class="rota-section">
+      <div class="section-header">
+        <div class="section-title">Weekly Activities</div>
+        <div class="chips" id="activity-filters">
+          <span class="chip" onclick="filterActivities('all')" style="cursor:pointer;">All</span>
+          <span class="chip" style="background:#f3f0ff;border-color:#c4b5fd;color:#4c1d95;cursor:pointer;" onclick="filterActivities('therapy')">Therapy</span>
+          <span class="chip act-amber" style="cursor:pointer;" onclick="filterActivities('social')">Social</span>
+          <span class="chip" style="background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a;cursor:pointer;" onclick="filterActivities('health')">Health</span>
+        </div>
+      </div>
+      <div style="padding:16px 22px;">
+        <div class="activities-grid" id="activities-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SETTINGS -->
+  <div class="page" id="page-settings">
+    <div style="height:28px"></div>
+    <div class="two-panel">
+      <div class="rota-section" style="margin:0;">
+        <div class="section-header"><div class="section-title">Home Details</div></div>
+        <div style="padding:18px 22px;">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group"><label>Home Name</label><input value="Sunrise House"></div>
+            <div class="form-group"><label>Registration Number</label><input value="CQC-2024-7841"></div>
+            <div class="form-group"><label>Manager Name</label><input value="Sarah Holden"></div>
+            <div class="form-group"><label>Capacity</label><input type="number" value="12"></div>
+            <div style="display:flex;gap:10px;margin-top:8px;justify-content:flex-end;">
+              <button class="btn btn-primary">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rota-section" style="margin:0;">
+        <div class="section-header"><div class="section-title">Shift Configuration</div></div>
+        <div style="padding:18px 22px;">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group"><label>Morning Shift Start</label><input type="time" value="08:00"></div>
+            <div class="form-group"><label>Morning Shift End</label><input type="time" value="20:00"></div>
+            <div class="form-group"><label>Night Shift Start</label><input type="time" value="20:00"></div>
+            <div class="form-group"><label>Night Shift End</label><input type="time" value="08:00"></div>
+            <div class="form-group"><label>Min Morning Staff</label><input type="number" value="4"></div>
+            <div class="form-group"><label>Min Night Staff</label><input type="number" value="3"></div>
+            <div style="display:flex;gap:10px;margin-top:8px;justify-content:flex-end;">
+              <button class="btn btn-primary">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: REPORTS -->
+  <div class="page" id="page-reports">
+    <div style="height:28px"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;">
+      <div class="stat-card" style="cursor:pointer;" onclick="alert('Generating monthly report...')">
+        <div style="font-size:32px;margin-bottom:8px;">📋</div>
+        <div class="stat-label">Monthly Summary</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Hours, shifts, overtime analysis</div>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="alert('Generating compliance report...')">
+        <div style="font-size:32px;margin-bottom:8px;">✅</div>
+        <div class="stat-label">Compliance Report</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">CQC staffing requirements</div>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="alert('Generating payroll export...')">
+        <div style="font-size:32px;margin-bottom:8px;">💳</div>
+        <div class="stat-label">Payroll Export</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Hours by staff for payroll</div>
+      </div>
+    </div>
+    <div class="rota-section">
+      <div class="section-header"><div class="section-title">Staff Hours — June 2026</div></div>
+      <div style="padding:16px 22px;" id="hours-table"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Rota Entry</div>
+      <button class="modal-close" onclick="closeModal('add-modal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Staff Member</label>
+        <select><option>James Johnson</option><option>Bob Lee</option><option>Hugo Boss</option><option>Arami Joo</option><option>Dakun Dakun</option><option>Emkun Emkun</option><option>Emenike Eke</option><option>Joses Peters</option><option>Josiah Afolabi</option><option>Yeoyel Oman</option></select>
+      </div>
+      <div class="form-group"><label>Date</label><input type="date"></div>
+      <div class="form-group"><label>Shift</label>
+        <select><option value="M">Morning (08:00–20:00)</option><option value="N">Night (20:00–08:00)</option><option value="DO">Day Off</option><option value="AL">Annual Leave</option><option value="TR">Training</option><option value="SL">Sick Leave</option></select>
+      </div>
+      <div class="form-group"><label>Notes</label><input placeholder="Optional notes..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('add-modal')">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Export Rota</div>
+      <button class="modal-close" onclick="closeModal('export-modal')">×</button>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="form-group"><label>Month</label><select><option>June 2026</option><option>July 2026</option><option>May 2026</option></select></div>
+      <div class="form-group"><label>Format</label><select><option>PDF — A3 Landscape</option><option>PDF — A4 Portrait</option><option>Excel Spreadsheet</option><option>CSV</option></select></div>
+      <div class="form-group"><label>Include</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px;"><input type="checkbox" checked> Staff names & roles</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px;"><input type="checkbox" checked> Coverage summary</label>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px;"><input type="checkbox"> Hours totals</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('export-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('export-modal')">⬇ Export</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-su-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Service User</div>
+      <button class="modal-close" onclick="closeModal('add-su-modal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input placeholder="e.g. Margaret Green"></div>
+      <div class="form-group"><label>Room Number</label><input placeholder="e.g. Room 7"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+      <div class="form-group"><label>Funding Level</label>
+        <select><option>Level 1 — Standard (1 carer)</option><option>Level 2 — Enhanced (2 carers)</option><option>Level 3 — Complex (3+ carers)</option></select>
+      </div>
+      <div class="form-group form-full"><label>Care Conditions / Notes</label><textarea rows="3" placeholder="List conditions, mobility needs, medication schedule..."></textarea></div>
+      <div class="form-group"><label>Primary Carer</label>
+        <select><option>James Johnson</option><option>Bob Lee</option><option>Josiah Afolabi</option></select>
+      </div>
+      <div class="form-group"><label>Next of Kin Contact</label><input placeholder="Name & phone number"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-su-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('add-su-modal')">Add Resident</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-staff-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Staff Member</div>
+      <button class="modal-close" onclick="closeModal('add-staff-modal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input placeholder="e.g. Jane Smith"></div>
+      <div class="form-group"><label>Role</label>
+        <select><option>Senior Carer</option><option>Carer</option><option>Night Carer</option><option>Team Leader</option><option>Bank Staff</option></select>
+      </div>
+      <div class="form-group"><label>Preferred Shifts</label>
+        <select><option>Morning</option><option>Night</option><option>Flexible</option></select>
+      </div>
+      <div class="form-group"><label>Contract Type</label>
+        <select><option>Full-time (37.5hr)</option><option>Part-time</option><option>Bank / Agency</option><option>0 Hours</option></select>
+      </div>
+      <div class="form-group"><label>Start Date</label><input type="date"></div>
+      <div class="form-group"><label>Annual Leave Entitlement</label><input type="number" value="28" placeholder="Days"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-staff-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('add-staff-modal')">Add Staff</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-activity-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Activity</div>
+      <button class="modal-close" onclick="closeModal('add-activity-modal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Activity Name</label><input placeholder="e.g. Music Therapy"></div>
+      <div class="form-group"><label>Type</label>
+        <select><option>Therapy</option><option>Social</option><option>Health</option><option>Leisure</option><option>Spiritual</option></select>
+      </div>
+      <div class="form-group"><label>Day of Week</label>
+        <select><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+      </div>
+      <div class="form-group"><label>Time</label><input type="time" value="10:00"></div>
+      <div class="form-group form-full"><label>Participants</label><input placeholder="Service users attending (or 'All')"></div>
+      <div class="form-group"><label>Staff Lead</label>
+        <select><option>Any available</option><option>James Johnson</option><option>Bob Lee</option><option>Josiah Afolabi</option></select>
+      </div>
+      <div class="form-group"><label>Frequency</label>
+        <select><option>Weekly</option><option>Fortnightly</option><option>Monthly</option><option>One-off</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-activity-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('add-activity-modal')">Add Activity</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAFF = [
+  { name: 'James Johnson', initials: 'JJ', color: '#00a896', role: 'Senior Carer', shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Bob Lee',       initials: 'BL', color: '#5a8a7a', role: 'Carer',        shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Hugo Boss',     initials: 'HB', color: '#1a2744', role: 'Team Leader',  shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Arami Joo',     initials: 'AJ', color: '#7c5cbf', role: 'Night Carer',  shift_pref: 'Night',   contract: 'Full-time' },
+  { name: 'Dakun Dakun',   initials: 'DD', color: '#2b7a9e', role: 'Night Carer',  shift_pref: 'Night',   contract: 'Full-time' },
+  { name: 'Emkun Emkun',   initials: 'EE', color: '#e05c3a', role: 'Night Carer',  shift_pref: 'Night',   contract: 'Part-time' },
+  { name: 'Emenike Eke',   initials: 'EK', color: '#c06030', role: 'Carer',        shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Joses Peters',  initials: 'JP', color: '#3a7abf', role: 'Carer',        shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Josiah Afolabi',initials: 'JA', color: '#2e8060', role: 'Senior Carer', shift_pref: 'Morning', contract: 'Full-time' },
+  { name: 'Yeoyel Oman',   initials: 'YO', color: '#a05090', role: 'Carer',        shift_pref: 'Morning', contract: 'Part-time' }
+];
+
+const SERVICE_USERS = [
+  { name: 'Margaret Green',  room: 'Room 1', dob: '1938-04-12', level: 1, conditions: 'Dementia (mild), mobility aids', primary_carer: 'James Johnson' },
+  { name: 'Arthur Williams', room: 'Room 2', dob: '1934-09-03', level: 2, conditions: 'Dementia (advanced), catheter care', primary_carer: 'Josiah Afolabi' },
+  { name: 'Dorothy Hughes',  room: 'Room 3', dob: '1942-01-28', level: 1, conditions: 'COPD, diabetes (Type 2)', primary_carer: 'Bob Lee' },
+  { name: 'George Thompson', room: 'Room 4', dob: '1940-07-15', level: 2, conditions: 'Parkinson\'s, dysphagia', primary_carer: 'Hugo Boss' },
+  { name: 'Elsie Baker',     room: 'Room 5', dob: '1944-11-09', level: 1, conditions: 'Hip replacement recovery', primary_carer: 'Joses Peters' },
+  { name: 'Albert Moore',    room: 'Room 6', dob: '1936-05-22', level: 3, conditions: 'End-of-life care, complex nursing needs', primary_carer: 'James Johnson' },
+  { name: 'Edna Clark',      room: 'Room 7', dob: '1948-02-14', level: 1, conditions: 'Anxiety, mild confusion', primary_carer: 'Yeoyel Oman' },
+  { name: 'Harold Lewis',    room: 'Room 8', dob: '1941-08-30', level: 1, conditions: 'Arthritis, visual impairment', primary_carer: 'Josiah Afolabi' }
+];
+
+const ACTIVITIES = {
+  Mon: [
+    { name: 'Morning Exercise', time: '10:00', type: 'health', cls: 'act-blue' },
+    { name: 'Music Therapy',   time: '14:00', type: 'therapy', cls: '' },
+    { name: 'Reminiscence',    time: '15:30', type: 'therapy', cls: '' }
+  ],
+  Tue: [
+    { name: 'Arts & Crafts',   time: '10:30', type: 'social', cls: 'act-amber' },
+    { name: 'GP Visit',        time: '14:00', type: 'health', cls: 'act-blue' }
+  ],
+  Wed: [
+    { name: 'Bingo',           time: '10:00', type: 'social', cls: 'act-amber' },
+    { name: 'Physiotherapy',   time: '13:00', type: 'health', cls: 'act-blue' },
+    { name: 'Film Afternoon',  time: '15:00', type: 'social', cls: 'act-amber' }
+  ],
+  Thu: [
+    { name: 'Prayer Service',  time: '10:00', type: 'social', cls: 'act-purple' },
+    { name: 'Occupational Th.', time: '14:00', type: 'therapy', cls: '' }
+  ],
+  Fri: [
+    { name: 'Hairdresser',     time: '10:00', type: 'social', cls: 'act-pink' },
+    { name: 'Exercise Class',  time: '11:30', type: 'health', cls: 'act-blue' },
+    { name: 'Happy Hour',      time: '16:00', type: 'social', cls: 'act-amber' }
+  ],
+  Sat: [
+    { name: 'Family Visit Day', time: '14:00', type: 'social', cls: 'act-amber' }
+  ],
+  Sun: [
+    { name: 'Church Service',  time: '10:00', type: 'social', cls: 'act-purple' },
+    { name: 'Sunday Roast',    time: '13:00', type: 'social', cls: 'act-pink' }
+  ]
+};
+
+const SHIFT_CODES = {
+  'M': { label: 'Morning', cls: 'shift-morning' },
+  'N': { label: 'Night',   cls: 'shift-night' },
+  'DO': { label: 'Day Off', cls: 'shift-day-off' },
+  'AL': { label: 'Ann. Leave', cls: 'shift-annual' },
+  'TR': { label: 'Training', cls: 'shift-training' },
+  'SL': { label: 'Sick', cls: 'shift-sick' },
+  'SP': { label: 'Split', cls: 'shift-split' }
+};
+
+// Base rota from uploaded file (week pattern)
+const BASE_WEEK = [
+  ['M','M','M','DO','DO','M','DO'],
+  ['DO','M','M','M','M','DO','M'],
+  ['DO','DO','M','M','M','M','DO'],
+  ['N','N','N','DO','DO','M','M'],
+  ['N','N','N','DO','DO','N','N'],
+  ['DO','DO','DO','N','N','N','N'],
+  ['M','M','M','N','N','DO','M'],
+  ['M','M','M','M','DO','DO','M'],
+  ['M','M','M','M','M','M','DO'],
+  ['M','M','DO','M','M','M','DO']
+];
+
+let currentWeek = 0;
+let rotaData = {};
+
+function initRota() {
+  for (let d = 1; d <= 30; d++) {
+    const dow = (new Date(2026,5,d).getDay()+6)%7;
+    STAFF.forEach((s,i) => {
+      const key = `${i}_${d}`;
+      const base = BASE_WEEK[i][dow];
+      rotaData[key] = base;
+    });
+  }
+}
+
+function getWeekDays() {
+  const start = currentWeek * 7 + 1;
+  const days = [];
+  for (let d = start; d < start + 7 && d <= 30; d++) days.push(d);
+  return days;
+}
+
+function renderRota() {
+  const days = getWeekDays();
+  const head = document.getElementById('rota-head');
+  const body = document.getElementById('rota-body');
+
+  const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const startDow = (new Date(2026,5,days[0]).getDay()+6)%7;
+
+  let th = '<tr><th class="staff-col">Staff Member</th>';
+  days.forEach((d,i) => {
+    const dow = (startDow + i) % 7;
+    const isWknd = dow >= 5;
+    th += `<th${isWknd?' class="day-weekend"':''}><span class="day-header-date">${d}</span><span class="day-header-day">${dayNames[dow]}</span></th>`;
+  });
+  th += '</tr>';
+  head.innerHTML = th;
+
+  let tb = '';
+  STAFF.forEach((s,i) => {
+    tb += `<tr>
+      <td class="staff-col">
+        <div class="staff-info">
+          <div class="staff-avatar" style="background:${s.color}">${s.initials}</div>
+          <div><div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div></div>
+        </div>
+      </td>`;
+    days.forEach((d,di) => {
+      const dow = (startDow + di) % 7;
+      const isWknd = dow >= 5;
+      const key = `${i}_${d}`;
+      const code = rotaData[key] || 'DO';
+      tb += `<td${isWknd?' class="day-weekend"':''}>
+        <div class="rota-cell-wrap">
+          <select onchange="updateRota(${i},${d},this.value)" style="font-size:10px;padding:4px 2px;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer;width:70px;">
+            ${Object.entries(SHIFT_CODES).map(([k,v])=>`<option value="${k}"${code===k?' selected':''}>${k}</option>`).join('')}
+          </select>
+        </div>
+      </td>`;
+    });
+    tb += '</tr>';
+  });
+  body.innerHTML = tb;
+
+  const s = currentWeek*7+1, e = Math.min(s+6, 30);
+  document.getElementById('week-range-label').textContent = `Week ${currentWeek+1} — Jun ${s}–${e}`;
+}
+
+function updateRota(staffIdx, day, val) {
+  rotaData[`${staffIdx}_${day}`] = val;
+}
+
+function changeWeek(dir) {
+  const max = Math.ceil(30/7)-1;
+  currentWeek = Math.max(0, Math.min(max, currentWeek+dir));
+  renderRota();
+}
+
+function filterByShift(val) {
+  renderRota();
+}
+
+function renderServiceUsers() {
+  const grid = document.getElementById('su-grid');
+  const levelColors = ['var(--teal)','var(--amber)','var(--rose)'];
+  const levelLabels = ['Standard','Enhanced','Complex'];
+  grid.innerHTML = SERVICE_USERS.map(u => `
+    <div class="su-card">
+      <div class="su-header">
+        <div>
+          <div class="su-name">${u.name}</div>
+          <div class="su-room">${u.room}</div>
+        </div>
+        <span class="stat-badge ${u.level===1?'badge-teal':u.level===2?'badge-amber':'badge-rose'}">
+          Level ${u.level} — ${levelLabels[u.level-1]}
+        </span>
+      </div>
+      <div class="su-grid">
+        <div class="su-field"><label>Carers Required</label><span>${u.level===3?'3+':u.level} per shift</span></div>
+        <div class="su-field"><label>Primary Carer</label><span>${u.primary_carer.split(' ')[0]}</span></div>
+        <div class="su-field" style="grid-column:1/-1;"><label>Conditions</label><span style="font-weight:400;color:var(--text-muted);">${u.conditions}</span></div>
+      </div>
+      <div class="funding-bar"><div class="funding-fill" style="width:${u.level/3*100}%;background:${levelColors[u.level-1]}"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderStaff() {
+  const container = document.getElementById('staff-list-container');
+  const html = STAFF.map(s => `
+    <div class="staff-list-item">
+      <div class="staff-left">
+        <div class="staff-avatar" style="background:${s.color}">${s.initials}</div>
+        <div>
+          <div class="staff-name">${s.name}</div>
+          <div class="staff-role">${s.role} · ${s.contract} · ${s.shift_pref} preference</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="stat-badge ${s.shift_pref==='Morning'?'badge-navy':'badge-teal'}">${s.shift_pref}</span>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;">Edit</button>
+      </div>
+    </div>
+  `).join('');
+  container.innerHTML = html;
+}
+
+function searchStaff(q) {
+  const items = document.querySelectorAll('.staff-list-item');
+  items.forEach(item => {
+    item.style.display = item.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function renderActivities() {
+  const grid = document.getElementById('activities-grid');
+  const days = Object.keys(ACTIVITIES);
+  grid.innerHTML = days.map(day => `
+    <div class="act-day-col">
+      <div class="act-day-hdr">${day}</div>
+      ${ACTIVITIES[day].map(a => `
+        <div class="act-item ${a.cls}" title="${a.time} · ${a.type}">
+          <div>${a.name}</div>
+          <div style="opacity:0.7;font-size:9px;margin-top:2px;">${a.time}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function renderHoursTable() {
+  const container = document.getElementById('hours-table');
+  const rows = STAFF.map(s => {
+    const mShifts = Math.floor(Math.random()*5+10);
+    const nShifts = Math.floor(Math.random()*5+8);
+    const hrs = mShifts*12 + nShifts*12;
+    return `<div class="staff-list-item">
+      <div class="staff-left">
+        <div class="staff-avatar" style="background:${s.color}">${s.initials}</div>
+        <div><div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div></div>
+      </div>
+      <div style="display:flex;gap:20px;align-items:center;">
+        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-muted);">Morning</div><div style="font-weight:600;">${mShifts}</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-muted);">Night</div><div style="font-weight:600;">${nShifts}</div></div>
+        <div style="text-align:center;"><div style="font-size:10px;color:var(--text-muted);">Total hrs</div><div style="font-weight:600;color:var(--teal);">${hrs}</div></div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = rows.join('');
+}
+
+function switchPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  const titles = { rota:'Monthly Rota', staffing:'Staffing Levels', 'service-users':'Service Users', staff:'Staff Directory', activities:'Activities', settings:'Settings', reports:'Reports' };
+  const subs = { rota:'June 2026 — 10 staff members', staffing:'Minimum coverage requirements', 'service-users':'8 residents · 3 funding levels', staff:'10 registered staff', activities:'Scheduled events & programmes', settings:'System configuration', reports:'Analytics & exports' };
+  document.getElementById('page-title').textContent = titles[id] || '';
+  document.getElementById('page-sub').textContent = subs[id] || '';
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+initRota();
+renderRota();
+renderServiceUsers();
+renderStaff();
+renderActivities();
+renderHoursTable();
+</script>
+</body>
+</html>
